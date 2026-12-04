@@ -1,0 +1,55 @@
+name: Scraper Cron
+
+on:
+  schedule:
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run scraper without persisting to database"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: scraper-cron
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  scrape:
+    name: Run JobPilot Scraper Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/worker
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install worker dependencies
+        run: uv sync --python 3.12 --no-dev
+
+      - name: Execute scraper
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ALLOWED_CHAT_ID: ${{ secrets.TELEGRAM_ALLOWED_CHAT_ID }}
+          SCRAPER_DRY_RUN: ${{ inputs.dry_run || false }}
+          LOG_LEVEL: INFO
+        run: |
+          if [ "$SCRAPER_DRY_RUN" = "true" ]; then
+            uv run python -m jobpilot_worker.scraper --dry-run
+          else
+            uv run python -m jobpilot_worker.scraper
+          fi

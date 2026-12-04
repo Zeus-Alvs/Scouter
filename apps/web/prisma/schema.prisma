@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ResumeModuleType {
+  summary
+  experience
+  project
+  education
+  skill_group
+
+  @@map("resume_module_type")
+}
+
+enum JobStatus {
+  pending
+  approved
+  sent
+  interview
+  rejected
+  discarded
+
+  @@map("job_status")
+}
+
+model ResumeModule {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type        ResumeModuleType
+  title       String
+  contentJson Json?            @map("content_json")
+  contentMd   String           @map("content_md")
+  tags        String[]         @default([])
+  isActive    Boolean          @default(true) @map("is_active")
+  sortOrder   Int              @default(0) @map("sort_order")
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([type, isActive], map: "idx_resume_modules_type_active")
+  @@map("resume_modules")
+}
+
+model Job {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  source       String
+  url          String        @unique
+  company      String
+  title        String
+  description  String
+  contactEmail String?       @map("contact_email")
+  matchScore   Decimal?      @map("match_score") @db.Decimal(5, 2)
+  status       JobStatus     @default(pending)
+  metadata     Json?
+  scrapedAt    DateTime      @default(now()) @map("scraped_at") @db.Timestamptz(6)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  applications Application[]
+
+  @@index([status, matchScore], map: "idx_jobs_status_score")
+  @@index([createdAt], map: "idx_jobs_created_at")
+  @@map("jobs")
+}
+
+model Application {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobId             String    @map("job_id") @db.Uuid
+  selectedModuleIds String[]  @default([]) @map("selected_module_ids") @db.Uuid
+  emailSubject      String    @map("email_subject")
+  emailBody         String    @map("email_body")
+  pdfUrl            String?   @map("pdf_url")
+  pdfHash           String?   @map("pdf_hash")
+  sentAt            DateTime? @map("sent_at") @db.Timestamptz(6)
+  followUpAt        DateTime? @map("follow_up_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  job               Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId], map: "idx_applications_job_id")
+  @@index([followUpAt], map: "idx_applications_follow_up_at")
+  @@map("applications")
+}
+
+model AtsAudit {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  resumeFilename  String?  @map("resume_filename")
+  resumeText      String   @map("resume_text")
+  jobDescription  String   @map("job_description")
+  atsScore        Decimal  @map("ats_score") @db.Decimal(5, 2)
+  missingKeywords String[] @default([]) @map("missing_keywords")
+  suggestions     Json
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([createdAt], map: "idx_ats_audits_created_at")
+  @@map("ats_audits")
+}
+
+model AppSetting {
+  id                   String   @id @default("default")
+  dailyEmailLimit      Int      @default(15) @map("daily_email_limit")
+  matchNotifyThreshold Int      @default(75) @map("match_notify_threshold")
+  profileName          String   @default("") @map("profile_name")
+  profileHeadline      String   @default("") @map("profile_headline")
+  profileEmail         String   @default("") @map("profile_email")
+  profileLocation      String   @default("") @map("profile_location")
+  profileLinkedin      String   @default("") @map("profile_linkedin")
+  profileGithub        String   @default("") @map("profile_github")
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("app_settings")
+}

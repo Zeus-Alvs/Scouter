@@ -1,0 +1,30 @@
+{
+  "github_repos": [
+    {
+      "name": "backend-br-vagas",
+      "repo": "backend-br/vagas",
+      "enabled": true,
+      "max_items": 20
+    },
+    {
+      "name": "frontendbr-vagas",
+      "repo": "frontendbr/vagas",
+      "enabled": true,
+      "max_items": 20
+    }
+  ],
+  "rss_feeds": [
+    {
+      "name": "weworkremotely-programming",
+      "url": "https://weworkremotely.com/categories/remote-programming-jobs.rss",
+      "enabled": true,
+      "max_items": 20
+    },
+    {
+      "name": "remotive-software-dev",
+      "url": "https://remotive.com/remote-jobs/feed/software-dev",
+      "enabled": true,
+      "max_items": 20
+    }
+  ]
+}

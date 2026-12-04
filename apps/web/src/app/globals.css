@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --jp-bg: #f8fafc;
+  --jp-surface: #ffffff;
+  --jp-surface-muted: #f1f5f9;
+  --jp-fg: #0f172a;
+  --jp-fg-muted: #475569;
+  --jp-border: #e2e8f0;
+  --jp-primary: #0369a1;
+  --jp-primary-hover: #075985;
+}
+
+body {
+  background-color: var(--jp-bg);
+  color: var(--jp-fg);
+  font-family: var(--font-plus-jakarta), Inter, Arial, Helvetica, sans-serif;
+  @apply antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

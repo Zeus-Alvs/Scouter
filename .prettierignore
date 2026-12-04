@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+coverage
+package-lock.json
+apps/worker/.venv
+apps/worker/uv.lock
+apps/web/prisma/migrations
+.planning

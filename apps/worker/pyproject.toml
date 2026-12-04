@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jobpilot-worker"
+version = "0.1.0"
+description = "JobPilot Python 3.12 worker for scheduled job scrapers and initial AI triage."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "defusedxml>=0.7.1",
+  "httpx>=0.28.1",
+  "psycopg[binary]>=3.2.6",
+  "pydantic-settings>=2.8.1",
+  "sqlalchemy>=2.0.39",
+]
+
+[project.optional-dependencies]
+dev = [
+  "bandit[toml]>=1.8.3",
+  "mypy>=1.15.0",
+  "pytest>=8.3.5",
+  "ruff>=0.11.2",
+  "types-defusedxml>=0.7.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/jobpilot_worker"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["jobpilot_worker"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.bandit]
+targets = ["src"]
+skips = []

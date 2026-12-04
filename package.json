@@ -1,0 +1,28 @@
+{
+  "name": "jobpilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JobPilot — Automated job discovery, modular ATS resumes, AI triage, and human-in-the-loop outreach.",
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace @jobpilot/web run dev",
+    "build": "npm --workspace @jobpilot/web run build",
+    "lint": "npm --workspace @jobpilot/web run lint",
+    "typecheck": "npm --workspace @jobpilot/web run typecheck",
+    "test": "npm --workspace @jobpilot/web run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "npm --workspace @jobpilot/web run db:generate",
+    "db:validate": "npm --workspace @jobpilot/web run db:validate",
+    "db:migrate:deploy": "npm --workspace @jobpilot/web run db:migrate:deploy"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  }
+}
