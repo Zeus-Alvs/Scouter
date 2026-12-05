@@ -30,3 +30,4 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 .scouter-setup-done
+.pgdata/

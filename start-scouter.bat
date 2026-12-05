@@ -83,7 +83,30 @@ if "%NEEDS_SETUP%"=="1" (
     echo.
 )
 
+echo Verificando banco PostgreSQL local...
+if exist "%~dp0.pgdata\PG_VERSION" (
+    if exist "C:\Program Files\PostgreSQL\18\bin\pg_isready.exe" (
+        "C:\Program Files\PostgreSQL\18\bin\pg_isready.exe" -h localhost -p 5433 >nul 2>&1
+        if errorlevel 1 (
+            echo Iniciando PostgreSQL local ^(porta 5433^)...
+            start "Scouter - PostgreSQL (5433)" /min cmd /c ""C:\Program Files\PostgreSQL\18\bin\postgres.exe" -D "%~dp0.pgdata" -p 5433"
+            timeout /t 2 /nobreak >nul
+        )
+    )
+) else (
+    where docker >nul 2>&1
+    if not errorlevel 1 (
+        docker ps -a --format "{{.Names}}" 2>nul | findstr /x "scouter-db" >nul 2>&1
+        if not errorlevel 1 (
+            docker start scouter-db >nul 2>&1
+        )
+    )
+)
+
 echo Iniciando Frontend + API ^(Next.js em http://localhost:3000^)...
+if exist "%~dp0.env" (
+    copy /Y "%~dp0.env" "%~dp0apps\web\.env" >nul
+)
 start "Scouter - Web (Frontend + API)" cmd /k "cd /d ""%~dp0"" && npm run dev:web"
 
 echo Iniciando Backend Worker ^(Python Scraper em apps/worker^)...
