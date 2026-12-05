@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import httpx
 from sqlalchemy import create_engine, select
@@ -255,10 +256,28 @@ def request_curation(
     )
 
 
+_PRISMA_ONLY_QUERY_PARAMS = frozenset({"schema", "pgbouncer", "connection_limit"})
+
+
 def _normalize_sqlalchemy_url(database_url: str) -> str:
-    if database_url.startswith("postgresql://"):
-        return database_url.replace("postgresql://", "postgresql+psycopg://", 1)
-    return database_url
+    url = database_url
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql+psycopg://", 1)
+    elif url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+psycopg://", 1)
+
+    parsed = urlsplit(url)
+    if not parsed.query:
+        return url
+
+    filtered_params = [
+        (k, v)
+        for k, v in parse_qsl(parsed.query, keep_blank_values=True)
+        if k.lower() not in _PRISMA_ONLY_QUERY_PARAMS
+    ]
+    return urlunsplit(
+        (parsed.scheme, parsed.netloc, parsed.path, urlencode(filtered_params), parsed.fragment)
+    )
 
 
 def _load_existing_dedup_sets(session: Session) -> tuple[set[str], set[str]]:
