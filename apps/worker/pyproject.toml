@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "JobPilot Python 3.12 worker for scheduled job scrapers and initial AI triage."
 requires-python = ">=3.12,<3.13"
 dependencies = [
+  "beautifulsoup4>=4.13.3",
   "defusedxml>=0.7.1",
   "httpx>=0.28.1",
   "psycopg[binary]>=3.2.6",
@@ -21,6 +22,7 @@ dev = [
   "mypy>=1.15.0",
   "pytest>=8.3.5",
   "ruff>=0.11.2",
+  "types-beautifulsoup4>=4.12.0",
   "types-defusedxml>=0.7.0",
 ]
 

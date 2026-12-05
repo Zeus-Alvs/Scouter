@@ -15,6 +15,8 @@ def test_schema_tables_match_canonical_prisma_schema() -> None:
         "jobs",
         "applications",
         "ats_audits",
+        "search_preferences",
+        "scraper_runs",
     }
 
 

@@ -1,16 +1,47 @@
 {
+  "direct_boards": {
+    "gupy": { "enabled": true, "max_items_per_keyword": 15 },
+    "vagascom": { "enabled": true, "max_pages": 2, "delay_seconds": 1.5 },
+    "programathor": { "enabled": true, "max_items": 20 },
+    "remotar": { "enabled": true, "max_items": 20 },
+    "remoteok": { "enabled": true, "max_items": 20 },
+    "gmail_alerts": { "enabled": true, "max_emails": 30 }
+  },
   "github_repos": [
     {
-      "name": "backend-br-vagas",
+      "name": "github:backend-br/vagas",
       "repo": "backend-br/vagas",
       "enabled": true,
-      "max_items": 20
+      "days_back": 7,
+      "max_items": 30
     },
     {
-      "name": "frontendbr-vagas",
+      "name": "github:frontendbr/vagas",
       "repo": "frontendbr/vagas",
       "enabled": true,
-      "max_items": 20
+      "days_back": 7,
+      "max_items": 30
+    },
+    {
+      "name": "github:react-brasil/vagas",
+      "repo": "react-brasil/vagas",
+      "enabled": true,
+      "days_back": 7,
+      "max_items": 25
+    },
+    {
+      "name": "github:soujava/vagas-java",
+      "repo": "soujava/vagas-java",
+      "enabled": true,
+      "days_back": 7,
+      "max_items": 25
+    },
+    {
+      "name": "github:androiddevbr/vagas",
+      "repo": "androiddevbr/vagas",
+      "enabled": true,
+      "days_back": 7,
+      "max_items": 25
     }
   ],
   "rss_feeds": [

@@ -113,3 +113,33 @@ model AppSetting {
 
   @@map("app_settings")
 }
+
+model SearchPreference {
+  id                  String   @id @default("default")
+  targetRoles         String[] @default([]) @map("target_roles")
+  acceptedSeniorities String[] @default(["intern", "junior", "mid"]) @map("accepted_seniorities")
+  workModels          String[] @default(["remote", "hybrid"]) @map("work_models")
+  acceptedCities      String[] @default([]) @map("accepted_cities")
+  whitelistStack      String[] @default([]) @map("whitelist_stack")
+  blacklistTerms      String[] @default([]) @map("blacklist_terms")
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("search_preferences")
+}
+
+model ScraperRun {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  source           String
+  status           String   @default("success")
+  foundCount       Int      @default(0) @map("found_count")
+  filteredOutCount Int      @default(0) @map("filtered_out_count")
+  sentToAiCount    Int      @default(0) @map("sent_to_ai_count")
+  persistedCount   Int      @default(0) @map("persisted_count")
+  errorMessage     String?  @map("error_message")
+  startedAt        DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+  finishedAt       DateTime @default(now()) @map("finished_at") @db.Timestamptz(6)
+
+  @@index([startedAt], map: "idx_scraper_runs_started_at")
+  @@index([source, startedAt], map: "idx_scraper_runs_source_started")
+  @@map("scraper_runs")
+}

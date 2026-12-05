@@ -1,0 +1,2 @@
+# False positive: empty GITHUB_TOKEN="" followed by MATCH_NOTIFY_THRESHOLD="75" in template .env.example
+f6b6dcffb5165723e99d848c950fbbb587edec8e:.env.example:generic-api-key:48

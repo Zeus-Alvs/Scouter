@@ -110,8 +110,16 @@ def test_load_scrapers_from_sources_json() -> None:
     sources_file = Path(__file__).resolve().parents[1] / "sources.json"
     scrapers = load_scrapers_from_config(sources_file)
     names = [s.name for s in scrapers]
-    assert "backend-br-vagas" in names
-    assert "frontendbr-vagas" in names
+    assert "gupy" in names
+    assert "vagascom" in names
+    assert "programathor" in names
+    assert "remotar" in names
+    assert "remoteok" in names
+    assert "github:backend-br/vagas" in names
+    assert "github:frontendbr/vagas" in names
+    assert "github:react-brasil/vagas" in names
+    assert "github:soujava/vagas-java" in names
+    assert "github:androiddevbr/vagas" in names
 
 
 def test_telegram_notification_payload_includes_inline_buttons() -> None:

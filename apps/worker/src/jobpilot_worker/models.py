@@ -164,3 +164,47 @@ class AtsAudit(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+
+
+class SearchPreference(Base):
+    """User job search preferences for deterministic pre-filtering and AI scoring."""
+
+    __tablename__ = "search_preferences"
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default="default")
+    target_roles: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, default=list)
+    accepted_seniorities: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, default=lambda: ["intern", "junior", "mid"]
+    )
+    work_models: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, default=lambda: ["remote", "hybrid"]
+    )
+    accepted_cities: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, default=list)
+    whitelist_stack: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, default=list)
+    blacklist_terms: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, default=list)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class ScraperRun(Base):
+    """Observability log for each scraper source execution."""
+
+    __tablename__ = "scraper_runs"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, server_default=func.gen_random_uuid()
+    )
+    source: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, default="success")
+    found_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    filtered_out_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    sent_to_ai_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    persisted_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    finished_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )

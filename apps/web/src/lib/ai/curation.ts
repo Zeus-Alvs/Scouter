@@ -19,11 +19,23 @@ export const ResumeModuleInputSchema = z.object({
 
 export type ResumeModuleInput = z.infer<typeof ResumeModuleInputSchema>;
 
+export const SearchPreferencesInputSchema = z.object({
+  targetRoles: z.array(z.string()).default([]),
+  acceptedSeniorities: z.array(z.string()).default([]),
+  workModels: z.array(z.string()).default([]),
+  acceptedCities: z.array(z.string()).default([]),
+  whitelistStack: z.array(z.string()).default([]),
+  blacklistTerms: z.array(z.string()).default([]),
+});
+
+export type SearchPreferencesInput = z.infer<typeof SearchPreferencesInputSchema>;
+
 export const CurationRequestSchema = z.object({
   jobTitle: z.string().min(1).optional(),
   company: z.string().min(1).optional(),
   jobDescription: z.string().min(20, "jobDescription must have at least 20 characters."),
   modules: z.array(ResumeModuleInputSchema).min(1, "At least one resume module is required."),
+  searchPreferences: SearchPreferencesInputSchema.optional(),
   maxPageCharacters: z.number().int().min(1200).max(5000).default(3200),
 });
 
@@ -95,6 +107,7 @@ export async function curateResumeForJob(
         company: input.company ?? null,
         description: input.jobDescription,
       },
+      searchPreferences: input.searchPreferences ?? null,
       onePageCharacterBudget: input.maxPageCharacters,
       resumeModulesCatalog: catalogSummary,
     },

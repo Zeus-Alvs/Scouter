@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 
-const UpdateSettingsSchema = z.object({
+const SettingsFieldsSchema = z.object({
   dailyEmailLimit: z.number().int().min(1).max(100),
   matchNotifyThreshold: z.number().int().min(0).max(100),
   profileName: z.string().trim().max(120).default(""),
@@ -12,6 +12,25 @@ const UpdateSettingsSchema = z.object({
   profileLinkedin: z.string().trim().url().or(z.literal("")).default(""),
   profileGithub: z.string().trim().url().or(z.literal("")).default(""),
 });
+
+const SearchPreferencesFieldsSchema = z.object({
+  targetRoles: z.array(z.string().trim().min(1)).default([]),
+  acceptedSeniorities: z
+    .array(z.enum(["intern", "junior", "mid", "senior"]))
+    .default(["intern", "junior", "mid"]),
+  workModels: z.array(z.enum(["remote", "hybrid", "onsite"])).default(["remote", "hybrid"]),
+  acceptedCities: z.array(z.string().trim().min(1)).default([]),
+  whitelistStack: z.array(z.string().trim().min(1)).default([]),
+  blacklistTerms: z.array(z.string().trim().min(1)).default([]),
+});
+
+const PatchPayloadSchema = z.union([
+  z.object({
+    settings: SettingsFieldsSchema.optional(),
+    searchPreferences: SearchPreferencesFieldsSchema.optional(),
+  }),
+  SettingsFieldsSchema,
+]);
 
 interface ScraperRunStatus {
   configured: boolean;
@@ -100,10 +119,26 @@ function getEnvDefaults() {
   };
 }
 
+const DEFAULT_PREFERENCES = {
+  targetRoles: [] as string[],
+  acceptedSeniorities: ["intern", "junior", "mid"] as Array<"intern" | "junior" | "mid" | "senior">,
+  workModels: ["remote", "hybrid"] as Array<"remote" | "hybrid" | "onsite">,
+  acceptedCities: [] as string[],
+  whitelistStack: [] as string[],
+  blacklistTerms: [] as string[],
+};
+
 export async function GET() {
-  const [scraperStatus, dbSettings] = await Promise.all([
+  const [scraperStatus, dbSettings, dbPrefs, recentRuns] = await Promise.all([
     fetchLastScraperRun(),
     prisma.appSetting.findUnique({ where: { id: "default" } }).catch(() => null),
+    prisma.searchPreference.findUnique({ where: { id: "default" } }).catch(() => null),
+    prisma.scraperRun
+      .findMany({
+        orderBy: { startedAt: "desc" },
+        take: 20,
+      })
+      .catch(() => []),
   ]);
 
   const defaults = getEnvDefaults();
@@ -120,13 +155,40 @@ export async function GET() {
       }
     : defaults;
 
-  return NextResponse.json({ settings, scraperStatus }, { status: 200 });
+  const searchPreferences = dbPrefs
+    ? {
+        targetRoles: dbPrefs.targetRoles,
+        acceptedSeniorities: dbPrefs.acceptedSeniorities,
+        workModels: dbPrefs.workModels,
+        acceptedCities: dbPrefs.acceptedCities,
+        whitelistStack: dbPrefs.whitelistStack,
+        blacklistTerms: dbPrefs.blacklistTerms,
+      }
+    : DEFAULT_PREFERENCES;
+
+  const recentScraperRuns = recentRuns.map((run) => ({
+    id: run.id,
+    source: run.source,
+    status: run.status,
+    foundCount: run.foundCount,
+    filteredOutCount: run.filteredOutCount,
+    sentToAiCount: run.sentToAiCount,
+    persistedCount: run.persistedCount,
+    errorMessage: run.errorMessage,
+    startedAt: run.startedAt.toISOString(),
+    finishedAt: run.finishedAt.toISOString(),
+  }));
+
+  return NextResponse.json(
+    { settings, searchPreferences, scraperStatus, recentScraperRuns },
+    { status: 200 }
+  );
 }
 
 export async function PATCH(request: Request) {
   try {
     const body: unknown = await request.json();
-    const parsed = UpdateSettingsSchema.safeParse(body);
+    const parsed = PatchPayloadSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Configurações inválidas." },
@@ -134,13 +196,40 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const saved = await prisma.appSetting.upsert({
-      where: { id: "default" },
-      update: parsed.data,
-      create: { id: "default", ...parsed.data },
-    });
+    const isWrapped = "settings" in parsed.data || "searchPreferences" in parsed.data;
+    const settingsInput = isWrapped
+      ? (parsed.data as { settings?: z.infer<typeof SettingsFieldsSchema> }).settings
+      : (parsed.data as z.infer<typeof SettingsFieldsSchema>);
+    const prefsInput = isWrapped
+      ? (parsed.data as { searchPreferences?: z.infer<typeof SearchPreferencesFieldsSchema> })
+          .searchPreferences
+      : undefined;
 
-    return NextResponse.json({ settings: saved }, { status: 200 });
+    let savedSettings = null;
+    if (settingsInput) {
+      savedSettings = await prisma.appSetting.upsert({
+        where: { id: "default" },
+        update: settingsInput,
+        create: { id: "default", ...settingsInput },
+      });
+    }
+
+    let savedPreferences = null;
+    if (prefsInput) {
+      savedPreferences = await prisma.searchPreference.upsert({
+        where: { id: "default" },
+        update: prefsInput,
+        create: { id: "default", ...prefsInput },
+      });
+    }
+
+    return NextResponse.json(
+      {
+        ...(savedSettings ? { settings: savedSettings } : {}),
+        ...(savedPreferences ? { searchPreferences: savedPreferences } : {}),
+      },
+      { status: 200 }
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : "Erro ao salvar configurações.";
     return NextResponse.json({ error: message }, { status: 500 });

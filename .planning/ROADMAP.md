@@ -22,3 +22,8 @@
   - CRUD APIs (`/api/jobs`, `/api/jobs/manual`, `/api/modules`, `/api/settings` + GitHub Actions scraper status)
   - 4 screens: Kanban Dashboard (`/`), Modules Manager (`/modules`), ATS Auditor (`/ats`), Settings (`/settings`)
   - Full lint, typecheck, test, audit & production build verification
+- [x] **Phase 5: Search Preferences, Pre-filter, BR Scrapers, Gmail Alerts & Observability** (`05-preferences-br-scrapers-observability`)
+  - `search_preferences` & `scraper_runs` DB tables + deterministic pre-filter + AI preference context
+  - Direct connectors: Gupy API, Vagas.com.br, GitHub Jobs (7d, 5 BR repos), Programathor, Remotar, RemoteOK
+  - Anti-block Gmail IMAP alerts scraper (LinkedIn, Indeed, InfoJobs, Glassdoor)
+  - Settings UI for search preferences & `scraper_runs` observability table

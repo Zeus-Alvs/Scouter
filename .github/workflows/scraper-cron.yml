@@ -42,13 +42,22 @@ jobs:
       - name: Execute scraper
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          APP_BASE_URL: ${{ secrets.APP_BASE_URL }}
+          WORKER_API_SECRET: ${{ secrets.WORKER_API_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_ALLOWED_CHAT_ID: ${{ secrets.TELEGRAM_ALLOWED_CHAT_ID }}
+          GMAIL_IMAP_USER: ${{ secrets.GMAIL_IMAP_USER }}
+          GMAIL_IMAP_APP_PASSWORD: ${{ secrets.GMAIL_IMAP_APP_PASSWORD }}
+          GMAIL_ALERTS_LABEL: ${{ secrets.GMAIL_ALERTS_LABEL || 'JobPilot/Alertas' }}
           SCRAPER_DRY_RUN: ${{ inputs.dry_run || false }}
           LOG_LEVEL: INFO
         run: |
           if [ "$SCRAPER_DRY_RUN" = "true" ]; then
+            uv run python -m jobpilot_worker.scraper --dry-run
+          elif [ -z "$DATABASE_URL" ]; then
+            echo "::warning::DATABASE_URL secret is not configured; falling back to --dry-run mode. Configure DATABASE_URL in GitHub Actions secrets to persist scraped jobs."
             uv run python -m jobpilot_worker.scraper --dry-run
           else
             uv run python -m jobpilot_worker.scraper

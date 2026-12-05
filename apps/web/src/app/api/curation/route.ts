@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
   CurationRequestSchema,
+  SearchPreferencesInputSchema,
   curateResumeForJob,
   type ResumeModuleInput,
+  type SearchPreferencesInput,
 } from "@/lib/ai/curation";
 import { AIProviderHttpError, AIStructuredOutputError, createAIProvider } from "@/lib/ai/provider";
 import { prisma } from "@/lib/db";
@@ -13,6 +15,7 @@ const ApiCurationBodySchema = z.object({
   company: z.string().min(1).optional(),
   jobDescription: z.string().min(20),
   modules: CurationRequestSchema.shape.modules.optional(),
+  searchPreferences: SearchPreferencesInputSchema.optional(),
   maxPageCharacters: z.number().int().min(1200).max(5000).optional(),
 });
 
@@ -49,6 +52,23 @@ export async function POST(request: Request) {
       );
     }
 
+    let searchPreferences: SearchPreferencesInput | undefined = parsed.data.searchPreferences;
+    if (!searchPreferences) {
+      const dbPrefs = await prisma.searchPreference
+        .findUnique({ where: { id: "default" } })
+        .catch(() => null);
+      if (dbPrefs) {
+        searchPreferences = {
+          targetRoles: dbPrefs.targetRoles,
+          acceptedSeniorities: dbPrefs.acceptedSeniorities,
+          workModels: dbPrefs.workModels,
+          acceptedCities: dbPrefs.acceptedCities,
+          whitelistStack: dbPrefs.whitelistStack,
+          blacklistTerms: dbPrefs.blacklistTerms,
+        };
+      }
+    }
+
     const provider = createAIProvider();
     const result = await curateResumeForJob(
       {
@@ -56,6 +76,7 @@ export async function POST(request: Request) {
         company: parsed.data.company,
         jobDescription: parsed.data.jobDescription,
         modules,
+        searchPreferences,
         maxPageCharacters: parsed.data.maxPageCharacters ?? 3200,
       },
       provider
